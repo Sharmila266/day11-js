@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+    
+body {
+    background-color: #f0f0f0; 
+    color: #333; 
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body.dark-mode {
+    background-color: #333; 
+    color: #f0f0f0; 
+}
+    </style>
+</head>
+<body>
+    <h1>User name storage in localstorage</h1>
+    <h1>Task 133</h1>
+    <button id="theme-toggle">Toggle Theme</button>
+    <h1>Welcome to my website!</h1>
+    <p>This is some content that will change with the theme.</p>
+    <h1>Task 134</h1>
+    <h1>Products</h1>
+    <div id="products">
+        <div class="product">
+            <h3>Product A</h3>
+            <p>Price: $10.00</p>
+            <button data-id="1" data-name="Product A" data-price="10.00">Add to Cart</button>
+        </div>
+        <div class="product">
+            <h3>Product B</h3>
+            <p>Price: $25.00</p>
+            <button data-id="2" data-name="Product B" data-price="25.00">Add to Cart</button>
+        </div>
+    </div>
+
+    <h1>Shopping Cart</h1>
+    <ul id="cart-items"></ul>
+    <p>Total: $<span id="cart-total">0.00</span></p>
+    <button id="clear-cart">Clear Cart</button>
+    <h1>Task 135</h1>
+
+    <h1>Login Status Example</h1>
+    <button id="loginBtn">Login</button>
+    <button id="logoutBtn">Logout</button>
+    <p>Current Status: <span id="status">Logged Out</span></p>
+    <h1>Task 136</h1>
+    <form id="myForm">
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name"><br><br>
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email"><br><br>
+
+        <label for="message">Message:</label>
+        <textarea id="message" name="message"></textarea><br><br>
+
+        <button type="submit">Submit</button>
+    </form>
+    <h1>Task 137</h1>
+    <h1>Task 138</h1>
+    <h1>Simple Click Counter</h1>
+  <button id="clickButton">Click me!</button>
+  <p id="counterDisplay"></p>
+  <h1>Task 139</h1>
+   <h1>My To-Do List</h1>
+    <input type="text" id="taskInput" placeholder="Add a new task">
+    <button id="addTaskBtn">Add Task</button>
+    <ul id="taskList"></ul>
+    <h1>Task 141</h1>
+     <div id="output"></div>
+     <h1>Task 142</h1>
+     <h1>Simple Survey</h1>
+    <form id="surveyForm">
+        <label for="name">Name:</label><br>
+        <input type="text" id="name" name="name"><br><br>
+
+        <label for="email">Email:</label><br>
+        <input type="email" id="email" name="email"><br><br>
+
+        <label for="feedback">Feedback:</label><br>
+        <textarea id="feedback" name="feedback" rows="4" cols="50"></textarea><br><br>
+
+        <input type="submit" value="Submit Survey">
+    </form>
+
+    <div id="savedResponses">
+        <h2>Saved Responses (Current Session)</h2>
+        <pre id="displayResponses"></pre>
+    </div>
+    <h1>Task 144</h1>
+     <div id="quiz-container">
+        <h2 id="question-text"></h2>
+        <div id="options-container"></div>
+        <button id="next-button">Next Question</button>
+        <button id="submit-button" style="display: none;">Submit Quiz</button>
+    </div>
+    <div id="results-container" style="display: none;">
+        <h2>Quiz Results</h2>
+        <p id="score-display"></p>
+    </div>
+    <script>
+        //Task 132
+        localStorage.setItem('username', 'Alice');
+        const username = localStorage.getItem('username');
+        console.log(username); // Outputs: Alice
+        //task 133
+       // script.js
+document.addEventListener('DOMContentLoaded', () => {
+    const themeToggle = document.getElementById('theme-toggle');
+    const body = document.body;
+
+    // Function to set the theme
+    const setTheme = (theme) => {
+        if (theme === 'dark') {
+            body.classList.add('dark-mode');
+            localStorage.setItem('theme', 'dark');
+        } else {
+            body.classList.remove('dark-mode');
+            localStorage.setItem('theme', 'light');
+        }
+    };
+
+    // Load theme from LocalStorage on page load
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme) {
+        setTheme(savedTheme);
+    } else {
+        // Default to light mode if no theme is saved
+        setTheme('light');
+    }
+
+    // Toggle theme on button click
+    themeToggle.addEventListener('click', () => {
+        if (body.classList.contains('dark-mode')) {
+            setTheme('light');
+        } else {
+            setTheme('dark');
+        }
+    });
+});
+//Task 134
+document.addEventListener('DOMContentLoaded', () => {
+    const productsDiv = document.getElementById('products');
+    const cartItemsList = document.getElementById('cart-items');
+    const cartTotalSpan = document.getElementById('cart-total');
+    const clearCartButton = document.getElementById('clear-cart');
+
+    let cart = [];
+
+    // Function to load cart from localStorage
+    const loadCart = () => {
+        const storedCart = localStorage.getItem('shoppingCart');
+        if (storedCart) {
+            cart = JSON.parse(storedCart);
+        }
+        renderCart();
+    };
+
+    // Function to save cart to localStorage
+    const saveCart = () => {
+        localStorage.setItem('shoppingCart', JSON.stringify(cart));
+    };
+
+    // Function to render cart items in the UI
+    const renderCart = () => {
+        cartItemsList.innerHTML = '';
+        let total = 0;
+        cart.forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = `${item.name} - $${item.price.toFixed(2)} x ${item.quantity}`;
+            cartItemsList.appendChild(li);
+            total += item.price * item.quantity;
+        });
+        cartTotalSpan.textContent = total.toFixed(2);
+    };
+
+    // Add item to cart
+    productsDiv.addEventListener('click', (event) => {
+        if (event.target.tagName === 'BUTTON') {
+            const id = event.target.dataset.id;
+            const name = event.target.dataset.name;
+            const price = parseFloat(event.target.dataset.price);
+
+            const existingItem = cart.find(item => item.id === id);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ id, name, price, quantity: 1 });
+            }
+            saveCart();
+            renderCart();
+        }
+    });
+
+    // Clear cart
+    clearCartButton.addEventListener('click', () => {
+        cart = [];
+        saveCart();
+        renderCart();
+    });
+
+    // Load cart on page load
+    loadCart();
+});
+//Task 135
+// Get HTML elements
+const loginBtn = document.getElementById('loginBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const statusSpan = document.getElementById('status');
+
+// Function to update the displayed status
+function updateStatus() {
+    const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+    if (isLoggedIn === 'true') {
+        statusSpan.textContent = 'Logged In';
+        loginBtn.disabled = true;
+        logoutBtn.disabled = false;
+    } else {
+        statusSpan.textContent = 'Logged Out';
+        loginBtn.disabled = false;
+        logoutBtn.disabled = true;
+    }
+}
+
+// Login function
+loginBtn.addEventListener('click', () => {
+    sessionStorage.setItem('isLoggedIn', 'true');
+    updateStatus();
+});
+
+// Logout function
+logoutBtn.addEventListener('click', () => {
+    sessionStorage.removeItem('isLoggedIn'); // Or sessionStorage.clear() to remove all session data
+    updateStatus();
+});
+
+// Initial status update on page load
+document.addEventListener('DOMContentLoaded', updateStatus);
+//Task 136
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('myForm');
+        const inputs = form.querySelectorAll('input, textarea');
+
+        inputs.forEach(input => {
+            input.addEventListener('input', () => {
+                sessionStorage.setItem(input.id, input.value);
+            });
+        });
+
+        // Restore data on page load
+        inputs.forEach(input => {
+            const storedValue = sessionStorage.getItem(input.id);
+            if (storedValue) {
+                input.value = storedValue;
+            }
+        });
+
+        // Clear sessionStorage on form submission (optional)
+        form.addEventListener('submit', () => {
+            inputs.forEach(input => {
+                sessionStorage.removeItem(input.id);
+            });
+        });
+    });
+    //Task 137
+//Task 138
+  // Get references to the HTML elements
+    const clickButton = document.getElementById('clickButton');
+    const counterDisplay = document.getElementById('counterDisplay');
+
+    // Initialize the counter from LocalStorage or set to 0 if not found
+    let clickCount = parseInt(localStorage.getItem('clickCount')) || 0;
+
+    // Function to update the display
+    function updateDisplay() {
+      counterDisplay.textContent = `You have clicked ${clickCount} time(s).`;
+    }
+
+    // Initial display update when the page loads
+    updateDisplay();
+
+    // Add an event listener to the button
+    clickButton.addEventListener('click', () => {
+      clickCount++; // Increment the counter
+      localStorage.setItem('clickCount', clickCount); // Save to LocalStorage
+      updateDisplay(); // Update the display
+    });
+    //Task 139
+    const taskInput = document.getElementById('taskInput');
+    const addTaskBtn = document.getElementById('addTaskBtn');
+    const taskList = document.getElementById('taskList');
+        function renderTodos() {
+        taskList.innerHTML = ''; // Clear existing list
+        todos.forEach((task, index) => {
+            const li = document.createElement('li');
+            li.textContent = task;
+            
+            // Optional: Add a delete button for each task
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.onclick = () => deleteTask(index);
+            li.appendChild(deleteBtn);
+
+            taskList.appendChild(li);
+        });
+    }
+
+    let todos = JSON.parse(localStorage.getItem('todos')) || [];
+        addTaskBtn.addEventListener('click', () => {
+        const newTask = taskInput.value.trim();
+        if (newTask) {
+            todos.push(newTask);
+            localStorage.setItem('todos', JSON.stringify(todos)); // Save to LocalStorage
+            taskInput.value = ''; // Clear input
+            renderTodos();
+        }
+    });
+        function deleteTask(index) {
+        todos.splice(index, 1); // Remove task at specified index
+        localStorage.setItem('todos', JSON.stringify(todos));
+        renderTodos();
+    }
+        renderTodos();
+        //Task 140
+       
+        const myObject = {
+            name: "John Doe",
+            age: 30,
+            city: "New York",
+            isStudent: false
+        };
+        const jsonString = JSON.stringify(myObject);
+        localStorage.setItem("userData", jsonString);
+        console.log("JSON string stored in localStorage:", localStorage.getItem("userData"));
+        let storedJsonData = jsonString;
+        console.log("JSON string stored in a variable:", storedJsonData);
+       document.body.innerHTML += `<p>Original Object: ${JSON.stringify(myObject, null, 2)}</p>`;
+        document.body.innerHTML += `<p>Converted JSON String: ${jsonString}</p>`;
+        //Task 141
+
+        const jsonString1 = '{"name": "Alice", "age": 25, "city": "London"}';
+        const userObject = JSON.parse(jsonString1);
+
+        
+        const outputDiv = document.getElementById('output');
+        outputDiv.innerHTML = `
+            <p>Name: ${userObject.name}</p>
+            <p>Age: ${userObject.age}</p>
+            <p>City: ${userObject.city}</p>
+        `;
+
+        console.log("User's name:", userObject.name);
+        console.log("User's age:", userObject.age);
+        //Task 142
+document.addEventListener('DOMContentLoaded', () => {
+    const surveyForm = document.getElementById('surveyForm');
+    const displayResponses = document.getElementById('displayResponses');
+
+    // Function to load and display saved responses
+    const loadResponses = () => {
+        const savedData = sessionStorage.getItem('surveyResponses');
+        if (savedData) {
+            displayResponses.textContent = JSON.stringify(JSON.parse(savedData), null, 2);
+        } else {
+            displayResponses.textContent = 'No responses saved in this session yet.';
+        }
+    };
+
+    // Load responses on page load
+    loadResponses();
+
+    // Handle form submission
+    surveyForm.addEventListener('submit', (event) => {
+        event.preventDefault(); // Prevent default form submission
+
+        const formData = new FormData(surveyForm);
+        const newResponse = {};
+        for (let [key, value] of formData.entries()) {
+            newResponse[key] = value;
+        }
+
+        // Retrieve existing responses or initialize an empty array
+        let allResponses = JSON.parse(sessionStorage.getItem('surveyResponses')) || [];
+
+        // Add the new response
+        allResponses.push(newResponse);
+
+        // Save updated responses to sessionStorage
+        sessionStorage.setItem('surveyResponses', JSON.stringify(allResponses));
+
+        // Update displayed responses
+        loadResponses();
+
+        // Optionally, clear the form
+        surveyForm.reset();
+    });
+});
+//Task 143
+if (typeof(Storage) !== "undefined") {
+    
+    let pageVisits = localStorage.getItem('pageVisits');
+
+   
+    if (pageVisits) {
+        pageVisits = Number(pageVisits) + 1;
+    } else {
+        pageVisits = 1;
+    }
+
+    
+    localStorage.setItem('pageVisits', pageVisits);
+
+   
+    console.log(`You have visited this page ${pageVisits} time(s).`);
+} else {
+   
+    console.log("Sorry, your browser does not support Web Storage.");
+}
+//Task 144
+const quizData = [
+    {
+        question: "What is the capital of France?",
+        options: ["Berlin", "Madrid", "Paris", "Rome"],
+        answer: "Paris"
+    },
+    {
+        question: "Which planet is known as the Red Planet?",
+        options: ["Earth", "Mars", "Jupiter", "Venus"],
+        answer: "Mars"
+    },
+    {
+        question: "What is 2 + 2?",
+        options: ["3", "4", "5", "6"],
+        answer: "4"
+    }
+];
+
+let currentQuestionIndex = 0;
+let userAnswers = [];
+
+const questionText = document.getElementById('question-text');
+const optionsContainer = document.getElementById('options-container');
+const nextButton = document.getElementById('next-button');
+const submitButton = document.getElementById('submit-button');
+const quizContainer = document.getElementById('quiz-container');
+const resultsContainer = document.getElementById('results-container');
+const scoreDisplay = document.getElementById('score-display');
+
+// Load saved answers from SessionStorage
+function loadAnswers() {
+    const savedAnswers = sessionStorage.getItem('quizAnswers');
+    if (savedAnswers) {
+        userAnswers = JSON.parse(savedAnswers);
+        // Optionally, load the last viewed question
+        const lastQuestion = sessionStorage.getItem('lastQuestionIndex');
+        if (lastQuestion !== null) {
+            currentQuestionIndex = parseInt(lastQuestion);
+        }
+    }
+}
+
+// Save answers to SessionStorage
+function saveAnswers() {
+    sessionStorage.setItem('quizAnswers', JSON.stringify(userAnswers));
+    sessionStorage.setItem('lastQuestionIndex', currentQuestionIndex.toString());
+}
+
+function displayQuestion() {
+    if (currentQuestionIndex < quizData.length) {
+        const question = quizData[currentQuestionIndex];
+        questionText.textContent = question.question;
+        optionsContainer.innerHTML = ''; // Clear previous options
+
+        question.options.forEach((option, index) => {
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = 'answer';
+            radio.value = option;
+            radio.id = `option-${index}`;
+
+            const label = document.createElement('label');
+            label.htmlFor = `option-${index}`;
+            label.textContent = option;
+
+            optionsContainer.appendChild(radio);
+            optionsContainer.appendChild(label);
+            optionsContainer.appendChild(document.createElement('br'));
+
+            // Pre-select if an answer was saved
+            if (userAnswers[currentQuestionIndex] === option) {
+                radio.checked = true;
+            }
+        });
+
+        // Show/hide buttons
+        if (currentQuestionIndex === quizData.length - 1) {
+            nextButton.style.display = 'none';
+            submitButton.style.display = 'block';
+        } else {
+            nextButton.style.display = 'block';
+            submitButton.style.display = 'none';
+        }
+    } else {
+        showResults();
+    }
+}
+
+function recordAnswer() {
+    const selectedOption = document.querySelector('input[name="answer"]:checked');
+    if (selectedOption) {
+        userAnswers[currentQuestionIndex] = selectedOption.value;
+        saveAnswers();
+    }
+}
+
+function nextQuestion() {
+    recordAnswer();
+    currentQuestionIndex++;
+    displayQuestion();
+}
+
+function calculateScore() {
+    let score = 0;
+    for (let i = 0; i < quizData.length; i++) {
+        if (userAnswers[i] === quizData[i].answer) {
+            score++;
+        }
+    }
+    return score;
+}
+
+function showResults() {
+    quizContainer.style.display = 'none';
+    resultsContainer.style.display = 'block';
+    const score = calculateScore();
+    scoreDisplay.textContent = `You scored ${score} out of ${quizData.length}`;
+    sessionStorage.removeItem('quizAnswers'); // Clear answers on quiz completion
+    sessionStorage.removeItem('lastQuestionIndex');
+}
+
+// Event Listeners
+nextButton.addEventListener('click', nextQuestion);
+submitButton.addEventListener('click', showResults);
+
+// Initialize quiz
+loadAnswers();
+displayQuestion();
+    </script>
+</body>
+</html>

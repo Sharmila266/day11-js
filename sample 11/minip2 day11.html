@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+    font-family: sans-serif;
+    background-color: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+.container {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    width: 400px;
+}
+
+h1, h2 {
+    text-align: center;
+    color: #333;
+}
+
+.add-expense {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.add-expense input {
+    flex-grow: 1;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.add-expense button {
+    background-color: #28a745;
+    color: #fff;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.add-expense button:hover {
+    background-color: #218838;
+}
+
+.expense-list ul {
+    list-style: none;
+    padding: 0;
+}
+
+.expense-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.expense-list li:last-child {
+    border-bottom: none;
+}
+
+.expense-list li button {
+    background-color: #dc3545;
+    color: #fff;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.expense-list li button:hover {
+    background-color: #c82333;
+}
+
+.summary {
+    text-align: right;
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+}
+
+.summary span {
+    font-weight: bold;
+    color: #007bff;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Expense Tracker</h1>
+
+        <div class="add-expense">
+            <input type="text" id="expenseName" placeholder="Expense Name">
+            <input type="number" id="expenseAmount" placeholder="Amount">
+            <button id="addExpenseBtn">Add Expense</button>
+        </div>
+
+        <div class="expense-list">
+            <h2>Your Expenses</h2>
+            <ul id="expenses"></ul>
+        </div>
+
+        <div class="summary">
+            <h2>Total Expenses: $<span id="totalExpenses">0.00</span></h2>
+        </div>
+        </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+    const expenseNameInput = document.getElementById('expenseName');
+    const expenseAmountInput = document.getElementById('expenseAmount');
+    const addExpenseBtn = document.getElementById('addExpenseBtn');
+    const expensesList = document.getElementById('expenses');
+    const totalExpensesSpan = document.getElementById('totalExpenses');
+
+    let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+
+    function saveExpenses() {
+        localStorage.setItem('expenses', JSON.stringify(expenses));
+    }
+
+    function renderExpenses() {
+        expensesList.innerHTML = '';
+        let total = 0;
+
+        expenses.forEach((expense, index) => {
+            const listItem = document.createElement('li');
+            listItem.innerHTML = `
+                <span>${expense.name}</span>
+                <span>$${expense.amount.toFixed(2)}</span>
+                <button data-index="${index}">Remove</button>
+            `;
+            expensesList.appendChild(listItem);
+            total += expense.amount;
+        });
+
+        totalExpensesSpan.textContent = total.toFixed(2);
+    }
+
+    function addExpense() {
+        const name = expenseNameInput.value.trim();
+        const amount = parseFloat(expenseAmountInput.value);
+
+        if (name && !isNaN(amount) && amount > 0) {
+            expenses.push({ name, amount });
+            saveExpenses();
+            renderExpenses();
+            expenseNameInput.value = '';
+            expenseAmountInput.value = '';
+        } else {
+            alert('Please enter a valid expense name and amount.');
+        }
+    }
+
+    function removeExpense(event) {
+        if (event.target.tagName === 'BUTTON') {
+            const indexToRemove = parseInt(event.target.dataset.index);
+            expenses.splice(indexToRemove, 1);
+            saveExpenses();
+            renderExpenses();
+        }
+    }
+
+    addExpenseBtn.addEventListener('click', addExpense);
+    expensesList.addEventListener('click', removeExpense);
+
+    renderExpenses(); // Initial render on page load
+});
+        </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body { font-family: sans-serif;
+             display: flex;
+              flex-direction: column; 
+              align-items: center; 
+              justify-content: center; 
+              min-height: 100vh; 
+              background-color: #f0f0f0; }
+        .stopwatch { font-size: 3em; margin-bottom: 20px; }
+        button { padding: 10px 20px; margin: 5px; font-size: 1em; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="stopwatch" id="display">00:00:00</div>
+    <div>
+        <button id="startButton">Start</button>
+        <button id="stopButton">Stop</button>
+        <button id="resetButton">Reset</button>
+    </div>
+    <script>
+        let timer;
+let startTime = 0;
+let elapsedTime = 0;
+let isRunning = false;
+
+const display = document.getElementById('display');
+const startButton = document.getElementById('startButton');
+const stopButton = document.getElementById('stopButton');
+const resetButton = document.getElementById('resetButton');
+
+// Load state from sessionStorage on page load
+window.onload = () => {
+    const savedElapsedTime = sessionStorage.getItem('elapsedTime');
+    const savedIsRunning = sessionStorage.getItem('isRunning');
+    const savedStartTime = sessionStorage.getItem('startTime');
+
+    if (savedElapsedTime) {
+        elapsedTime = parseInt(savedElapsedTime, 10);
+        updateDisplay();
+    }
+    if (savedIsRunning === 'true') {
+        isRunning = true;
+        startTime = Date.now() - elapsedTime; // Recalculate startTime to continue from previous state
+        startTimer();
+    } else if (savedStartTime) {
+        // If it was stopped, but had a saved start time (meaning it was running before refresh)
+        startTime = parseInt(savedStartTime, 10);
+        // elapsedTime is already loaded, so no need to recalculate
+    }
+};
+
+function startTimer() {
+    if (!isRunning) {
+        isRunning = true;
+        startTime = Date.now() - elapsedTime; // Adjust startTime for paused state
+        timer = setInterval(updateDisplay, 10); // Update every 10ms for smoother display
+        sessionStorage.setItem('isRunning', 'true');
+        sessionStorage.setItem('startTime', startTime);
+    }
+}
+
+function stopTimer() {
+    if (isRunning) {
+        isRunning = false;
+        clearInterval(timer);
+        sessionStorage.setItem('isRunning', 'false');
+        // elapsedTime is implicitly updated by updateDisplay before stopping
+    }
+}
+
+function resetTimer() {
+    stopTimer();
+    elapsedTime = 0;
+    startTime = 0;
+    updateDisplay();
+    sessionStorage.removeItem('elapsedTime');
+    sessionStorage.removeItem('isRunning');
+    sessionStorage.removeItem('startTime');
+}
+
+function updateDisplay() {
+    if (isRunning) {
+        elapsedTime = Date.now() - startTime;
+    }
+
+    const totalMilliseconds = elapsedTime;
+    const hours = Math.floor(totalMilliseconds / 3600000);
+    const minutes = Math.floor((totalMilliseconds % 3600000) / 60000);
+    const seconds = Math.floor((totalMilliseconds % 60000) / 1000);
+    const milliseconds = Math.floor((totalMilliseconds % 1000) / 10); // Displaying centiseconds
+
+    const formatTime = (unit) => String(unit).padStart(2, '0');
+
+    display.textContent = `${formatTime(hours)}:${formatTime(minutes)}:${formatTime(seconds)}`;
+    // If you want to display milliseconds: `${formatTime(hours)}:${formatTime(minutes)}:${formatTime(seconds)}:${formatTime(milliseconds)}`;
+
+    sessionStorage.setItem('elapsedTime', elapsedTime);
+}
+
+startButton.addEventListener('click', startTimer);
+stopButton.addEventListener('click', stopTimer);
+resetButton.addEventListener('click', resetTimer);
+    </script>
+</body>
+</html>

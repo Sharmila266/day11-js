@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    margin: 20px;
+}
+
+.container {
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    width: 100%;
+    max-width: 600px;
+}
+
+textarea {
+    width: calc(100% - 20px);
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    resize: vertical;
+}
+
+button {
+    background-color: #007bff;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.note-item {
+    background-color: #f9f9f9;
+    padding: 10px;
+    margin-top: 10px;
+    border: 1px solid #eee;
+    border-radius: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.note-item button {
+    background-color: #dc3545;
+    padding: 5px 10px;
+    font-size: 0.8em;
+}
+    </style>
+</head>
+<body>
+     <div class="container">
+        <h1>My Notes</h1>
+        <textarea id="noteInput" placeholder="Write your note here..."></textarea>
+        <button id="addNoteBtn">Add Note</button>
+        <div id="notesContainer"></div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+    const noteInput = document.getElementById('noteInput');
+    const addNoteBtn = document.getElementById('addNoteBtn');
+    const notesContainer = document.getElementById('notesContainer');
+
+    let notes = JSON.parse(localStorage.getItem('notes')) || [];
+
+    function saveNotes() {
+        localStorage.setItem('notes', JSON.stringify(notes));
+    }
+
+    function renderNotes() {
+        notesContainer.innerHTML = '';
+        notes.forEach((note, index) => {
+            const noteItem = document.createElement('div');
+            noteItem.classList.add('note-item');
+            noteItem.innerHTML = `
+                <span>${note}</span>
+                <button data-index="${index}">Delete</button>
+            `;
+            notesContainer.appendChild(noteItem);
+        });
+    }
+
+    function addNote() {
+        const newNote = noteInput.value.trim();
+        if (newNote) {
+            notes.push(newNote);
+            noteInput.value = '';
+            saveNotes();
+            renderNotes();
+        }
+    }
+
+    function deleteNote(index) {
+        notes.splice(index, 1);
+        saveNotes();
+        renderNotes();
+    }
+
+    addNoteBtn.addEventListener('click', addNote);
+
+    notesContainer.addEventListener('click', (event) => {
+        if (event.target.tagName === 'BUTTON') {
+            const indexToDelete = event.target.dataset.index;
+            deleteNote(indexToDelete);
+        }
+    });
+
+    renderNotes(); // Initial render on page load
+});
+    </script>
+</body>
+</html>
